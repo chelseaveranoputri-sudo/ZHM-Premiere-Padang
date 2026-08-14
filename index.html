@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZHM Premiere Padang — Hotel Inventory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317314a'/%3E%3Ctext x='32' y='40' font-family='Arial,sans-serif' font-size='20' font-weight='800' fill='%236cc2a0' text-anchor='middle'%3EZHM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand-panel">
+      <div class="blob blob1"></div>
+      <div class="blob blob2"></div>
+      <div class="login-brand-content">
+        <div class="logo-lg">ZHM</div>
+        <h1>ZHM Premiere Padang</h1>
+        <p>Hotel Inventory Management System</p>
+        <ul class="login-features">
+          <li><span>✓</span>Kelola stok barang secara real-time</li>
+          <li><span>✓</span>Purchasing &amp; Receiving terintegrasi</li>
+          <li><span>✓</span>Laporan &amp; Kartu Stok otomatis</li>
+          <li><span>✓</span>Stok Opname terjadwal</li>
+        </ul>
+      </div>
+    </div>
+    <div class="login-box">
+    <div class="logo">ZHM</div>
+    <h2>Selamat Datang</h2>
+    <p>Masuk untuk mengelola inventory hotel</p>
+    <form id="loginForm">
+      <label>Username</label>
+      <input id="loginUsername" autocomplete="username" required>
+      <label>Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" required>
+      <button type="submit">Masuk</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <div class="login-hint">Akun demo:<br>admin / admin123 (Admin)<br>gudang / gudang123 (Staff Gudang)</div>
+    </div>
+  </div>
+</div>
+
+<div class="app hidden" id="appRoot">
+  <header class="topbar">
+    <div class="brand"><div class="logo">ZHM</div><div><b>ZHM Premiere Padang</b><small>Hotel Inventory Management</small></div></div>
+    <div class="user"><span id="userName">Admin</span><span class="role-badge" id="userRole"></span><button id="logout">Keluar</button></div>
+  </header>
+
+  <nav class="navicons">
+    <button data-page="dashboard" class="navicon-btn">
+      <span class="navicon-box blue">▦<span class="nav-badge hidden" id="navLowStockBadge">0</span></span>
+      <span>Dashboard</span>
+    </button>
+    <button data-page="inventory" class="navicon-btn">
+      <span class="navicon-box green">▤</span>
+      <span>Inventory</span>
+    </button>
+    <button data-page="purchasing" class="navicon-btn">
+      <span class="navicon-box orange">🛒</span>
+      <span>Purchasing</span>
+    </button>
+    <button data-page="receiving" class="navicon-btn">
+      <span class="navicon-box purple">⬇</span>
+      <span>Receiving</span>
+    </button>
+    <button data-page="kartustok" class="navicon-btn">
+      <span class="navicon-box blue">📋</span>
+      <span>Kartu Stok</span>
+    </button>
+    <button data-page="opname" class="navicon-btn">
+      <span class="navicon-box green">✓</span>
+      <span>Stok Opname</span>
+    </button>
+    <button data-page="reports" class="navicon-btn">
+      <span class="navicon-box orange">📊</span>
+      <span>Reports</span>
+    </button>
+    <button data-page="users" id="navUsers" class="navicon-btn hidden">
+      <span class="navicon-box purple">👤</span>
+      <span>Manajemen User</span>
+    </button>
+  </nav>
+
+  <div class="toolbar">
+    <div class="crumb" id="crumb">Inventory / Data Barang</div>
+    <div class="tools">
+      <button class="btn green" id="add">＋ Tambah</button>
+      <button class="btn" id="export">⇩ Export</button>
+      <button class="btn" id="print">⎙ Cetak</button>
+    </div>
+  </div>
+
+  <main>
+    <section id="dashboard" class="page hidden">
+      <div class="page-head"><div><h1>Dashboard Inventory</h1><p>Ringkasan persediaan operasional ZHM Premiere Padang.</p></div></div>
+      <div class="cards">
+        <div class="card"><span class="icon blue">▦</span><div><small>Total SKU</small><b id="skuCount">0</b><em>Barang aktif</em></div></div>
+        <div class="card"><span class="icon orange">!</span><div><small>Stok Menipis</small><b id="lowStockCount">0</b><em class="warn">Perlu pembelian</em></div></div>
+        <div class="card"><span class="icon green">Rp</span><div><small>Nilai Stok</small><b id="stockValue">Rp 0</b><em>Periode berjalan</em></div></div>
+        <div class="card"><span class="icon purple">↕</span><div><small>PO Berjalan</small><b id="poCount">0</b><em id="poWaiting">0 menunggu approval</em></div></div>
+      </div>
+      <div class="dashgrid">
+        <div class="panel"><h3>Stok Menipis</h3><div id="lowStock"></div></div>
+        <div class="panel"><h3>Aktivitas Terakhir</h3><div id="activityList"></div></div>
+      </div>
+    </section>
+
+    <section id="inventory" class="page">
+      <div class="page-head"><div><h1>Inventory Hotel</h1><p>Kelola data barang dengan cara kerja seperti spreadsheet — cepat, familiar, dan mudah dipakai.</p></div><div class="view-toggle"><button class="selected">▦ Grid</button><button onclick="toast('Mode kartu akan tersedia pada versi berikutnya')">▤ Kartu</button></div></div>
+      <div class="sheet">
+        <div class="sheetbar">
+          <div class="sheet-tabs"><button class="active" data-tab="barang">Barang</button><button data-tab="satuan">Satuan</button><button data-tab="kategori">Kategori</button><button data-tab="supplier">Supplier</button><button data-tab="lokasi">Lokasi</button></div>
+        </div>
+        <div class="formula">
+          <button id="selectAll">☑</button><div class="namebox" id="namebox">A1</div><div class="fx">fx</div><input id="formula" placeholder="Pilih sel untuk melihat / mengedit isi">
+        </div>
+        <div class="sheet-controls">
+          <div class="search"><span>⌕</span><input id="search" placeholder="Cari kode, nama, kategori, supplier..."></div>
+          <select id="category"><option value="">Semua Kategori</option></select>
+          <select id="stockFilter"><option value="">Semua Stok</option><option value="aman">Stok Aman</option><option value="menipis">Menipis</option><option value="habis">Habis</option></select>
+          <button class="smallbtn" id="refresh">⟳</button>
+        </div>
+        <div class="table-wrap">
+          <table id="table"><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="sheet-foot"><span id="count"></span><span>Tips: klik dua kali sel untuk edit cepat</span><div class="pager" id="pager"></div></div>
+      </div>
+    </section>
+
+    <section id="purchasing" class="page hidden">
+      <div class="page-head"><div><h1>Purchasing</h1><p>Purchase Order kebutuhan operasional hotel.</p></div><button class="btn green" id="newPO">＋ Buat PO</button></div>
+      <div class="simple-table"><table><thead><tr><th>PO</th><th>Supplier</th><th>Tanggal</th><th>Item</th><th>Nilai</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="poBody"></tbody></table></div>
+    </section>
+
+    <section id="receiving" class="page hidden">
+      <div class="page-head"><div><h1>Receiving</h1><p>Penerimaan barang dari supplier — otomatis muncul di sini setelah PO disetujui.</p></div></div>
+      <div class="simple-table"><table><thead><tr><th>No. Receiving</th><th>PO</th><th>Supplier</th><th>Item</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="recvBody"></tbody></table></div>
+    </section>
+
+    <section id="kartustok" class="page hidden">
+      <div class="page-head"><div><h1>Kartu Stok</h1><p>Riwayat mutasi masuk dan keluar barang.</p></div></div>
+      <div class="sheet-controls" style="margin-bottom:10px">
+        <div class="search"><span>⌕</span><input id="mutasiSearch" placeholder="Cari kode atau nama barang..."></div>
+      </div>
+      <div class="simple-table"><table><thead><tr><th>Tanggal</th><th>Kode</th><th>Nama Barang</th><th>Jenis</th><th>Qty</th><th>Sisa</th><th>Keterangan</th></tr></thead><tbody id="mutasiBody"></tbody></table></div>
+    </section>
+
+    <section id="reports" class="page hidden">
+      <div class="page-head"><div><h1>Laporan</h1><p>Laporan inventory dan transaksi hotel.</p></div></div>
+      <div class="reportgrid">
+        <button onclick="laporanStok()"><b>Laporan Stok</b><small>Stok per lokasi dan kategori</small></button>
+        <button onclick="laporanPembelian()"><b>Laporan Pembelian</b><small>PO dan nilai pembelian</small></button>
+        <button onclick="laporanReceiving()"><b>Laporan Receiving</b><small>Barang masuk dari supplier</small></button>
+        <button onclick="show('kartustok')"><b>Kartu Stok</b><small>Riwayat masuk dan keluar barang</small></button>
+      </div>
+    </section>
+    <section id="opname" class="page hidden">
+      <div class="page-head"><div><h1>Stok Opname</h1><p>Cocokkan stok sistem dengan hasil hitung fisik di gudang.</p></div><button class="btn green" id="saveOpname">✓ Simpan Hasil Opname</button></div>
+      <div class="sheet-controls" style="margin-bottom:10px">
+        <div class="search"><span>⌕</span><input id="opnameSearch" placeholder="Cari kode atau nama barang..."></div>
+        <span id="opnameCount" style="align-self:center;color:#7e8b99;font-size:10px"></span>
+      </div>
+      <div class="simple-table"><table><thead><tr><th>Kode</th><th>Nama Barang</th><th>Lokasi</th><th>Stok Sistem</th><th>Stok Fisik</th><th>Selisih</th></tr></thead><tbody id="opnameBody"></tbody></table></div>
+    </section>
+
+    <section id="users" class="page hidden">
+      <div class="page-head"><div><h1>Manajemen User</h1><p>Kelola akun pengguna sistem inventory ZHM Premiere Padang.</p></div><button class="btn green" id="newUser">＋ Tambah User</button></div>
+      <div class="simple-table"><table><thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><b id="modalTitle">Tambah Barang</b><button id="close">×</button></div><div class="formgrid" id="form"></div><div class="modalfoot"><button class="btn" id="cancel">Batal</button><button class="btn green" id="modalSave">Simpan</button></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
